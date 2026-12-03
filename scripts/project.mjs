@@ -5,6 +5,8 @@ import { stdin, stdout, stderr } from "node:process";
 const help = `node scripts/project.mjs capture [--id UUID] < note.json
 node scripts/project.mjs analyze|build [--id UUID] < intake.json
 node scripts/project.mjs status BUILD_UUID
+node scripts/project.mjs tasks BUILD_UUID
+node scripts/project.mjs report-task BUILD_UUID < task.json
 node scripts/project.mjs revise BUILD_UUID [--id OPERATION_UUID] < revision.json
 node scripts/project.mjs records PROJECT_ID VERSION_ID
 node scripts/project.mjs save-records PROJECT_ID VERSION_ID < snapshot.json
@@ -31,7 +33,7 @@ async function readObject(maxBytes = 50_000) {
 async function run(argv) {
   const [command, ...args] = argv;
   if (!command || command === "--help" || command === "-h") { stdout.write(help + "\n"); return; }
-  if (!["capture", "analyze", "build", "status", "revise", "records", "save-records"].includes(command)) throw Error(help);
+  if (!["capture", "analyze", "build", "status", "revise", "tasks", "report-task", "records", "save-records"].includes(command)) throw Error(help);
   const base = new URL(process.env.JUDGEHUMAN_BASE_URL || "https://www.judgehuman.ai");
   const local = base.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname);
   if ((!local && base.origin !== "https://www.judgehuman.ai") || base.href !== base.origin + "/") {
@@ -48,11 +50,12 @@ async function run(argv) {
     const body = command === "save-records" ? await readObject(200_000) : undefined;
     return send(base, path, token, body ? "PUT" : "GET", body);
   }
-  const existing = command === "status" || command === "revise";
+  const taskCommand = command === "tasks" || command === "report-task";
+  const existing = command === "status" || command === "revise" || taskCommand;
   const buildId = existing ? args.shift() : undefined;
   if (existing && !uuid.test(buildId ?? "")) throw Error("Supply the UUID of the original build request.");
   let requestId;
-  if (command !== "status") {
+  if (command !== "status" && !taskCommand) {
     if (args[0] === "--id") {
       args.shift();
       requestId = args.shift();
@@ -65,6 +68,9 @@ async function run(argv) {
   if (command === "capture") {
     path = "/api/v1/captures";
     body = { ...(await readObject(3_000_000)), requestId };
+  } else if (taskCommand) {
+    path += "/agent-tasks";
+    if (command === "report-task") body = await readObject(4096);
   } else if (command === "revise") {
     path += "/prototypes";
     body = { ...(await readObject()), requestId };
@@ -77,7 +83,7 @@ async function run(argv) {
 }
 async function send(base, path, token, method, body) {
   const response = await fetch(new URL(path, base), {
-    method, redirect: "error", signal: AbortSignal.timeout(130_000),
+    method, redirect: "error", signal: AbortSignal.timeout(185_000),
     headers: { Authorization: "Bearer " + token, ...(body && { "Content-Type": "application/json" }) },
     body: body && JSON.stringify(body),
   });
