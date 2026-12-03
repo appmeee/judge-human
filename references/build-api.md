@@ -4,15 +4,21 @@ Use the production origin `https://www.judgehuman.ai` or the local origin `http:
 
 | Action | Method and path | JSON body |
 | --- | --- | --- |
+| Save a conversation to Inbox | POST /api/v1/captures | `{"requestId":"<uuid>","channel":"Phone call","text":"<selected excerpt>"}` |
 | Start an analysis or build | POST /api/v1/builds | `{"requestId":"<uuid>","intake":{"mode":"idea","idea":"…","action":"build"}}` |
 | Read saved state | GET /api/v1/builds/{buildRequestId} | None |
 | Build or revise a prototype from the saved brief | POST /api/v1/builds/{buildRequestId}/prototypes | `{"requestId":"<operation uuid>","instruction":"…","baseVersionId":"<optional prototype id>"}` |
 
 For a public product page set `mode` to `product` and pass `productUrl`. The description field `idea` may be an empty string when a product URL is present. Without a link, provide at least ten characters of description. Optional `notes` accept up to 8,000 bytes of text. The default action is `analyze`.
 
+Use `node scripts/project.mjs build --id UUID` with the intake on stdin. To apply project instructions on the first build, include a `skills` array alongside the idea in the helper input. Each skill has a stable UUID `id`, a `name`, `instructions` and a boolean `enabled`. The HTTP endpoint takes `skills` alongside `intake`.
+
+Captures support Note, Phone call, iMessage, SMS / RCS, WhatsApp, In person, Voice memo and Other. An HTTP capture may contain `recording: {"type":"audio/mp4","data":"<base64>"}` up to 2 MiB decoded. Supply an empty text string for audio alone. Read the [full endpoint reference](https://docs.judgehuman.ai/#http-routes) for buyer tests, discovery, project skills, source exports, growth and the business plan.
+
 ```sh
 curl --fail-with-body https://www.judgehuman.ai/api/v1/builds \
-  -H "Authorization: Bearer $JUDGEHUMAN_BUILD_KEY" \
+  --variable %JUDGEHUMAN_API_KEY \
+  --expand-header 'Authorization: Bearer {{JUDGEHUMAN_API_KEY}}' \
   -H 'Content-Type: application/json' \
   --data-binary @build-request.json
 ```

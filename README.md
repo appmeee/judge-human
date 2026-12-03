@@ -2,6 +2,6 @@
 
 Analyze an idea or a public product page and build an interactive browser prototype in a private JudgeHuman workspace. Founders can take the project into customer discovery, market sizing, and investor presentations.
 
-Install the skill with `npx skills add appmeee/judge-human`. Create a product build key in JudgeHuman Settings and make it available as `JUDGEHUMAN_BUILD_KEY` to your agent or local Node.js process. To work locally, set `JUDGEHUMAN_BASE_URL=http://localhost:3107`.
+Install the skill with `npx skills add appmeee/judge-human`. Sign in to JudgeHuman Settings, issue a scoped key and set `JUDGEHUMAN_API_KEY` in your terminal. In Claude Code or Codex, use **Copy setup prompt** in [JudgeHuman Docs](https://docs.judgehuman.ai/#agent-setup) to connect the Streamable HTTP MCP server.
 
-Use [the skill instructions](SKILL.md) for Analyze, Build, status, and revisions. Use [the HTTP reference](references/build-api.md) to integrate directly. The helper runs on demand and requires Node.js 20 or later.
+The [skill instructions](SKILL.md) cover private capture, project skills, prototypes, buyer tests, growth campaigns and investor decks. The [HTTP helper](references/build-api.md) runs on demand with Node.js 20 or later. To target a local development server, set `JUDGEHUMAN_BASE_URL=http://localhost:3107`.
