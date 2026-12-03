@@ -1,40 +1,40 @@
 ---
 name: judge-human
-description: Use JudgeHuman to analyze a product idea or public product page, build or revise an interactive prototype, and retrieve the saved project and design prompt when the user wants to work in JudgeHuman.
+description: Work in a JudgeHuman workspace when the user wants to capture a conversation, test a product idea, build or revise a prototype, find a first customer, or turn buyer feedback into a business plan.
 metadata:
   openclaw:
-    primaryEnv: JUDGEHUMAN_BUILD_KEY
-    requires:
-      env: [JUDGEHUMAN_BUILD_KEY]
-      bins: [node]
+    primaryEnv: JUDGEHUMAN_API_KEY
 ---
 
-# Build in JudgeHuman
+# Work in JudgeHuman
 
-Use **Analyze** when the user asks for feedback, a first customer, or a testable brief. Use **Build** when they want a working browser prototype. A founder can continue in the linked private project to find customers, test the offer, size the market, and prepare investor materials.
+An idea, a selected conversation excerpt, or a public product URL is enough to start. Follow the user's requested outcome and return the saved workspace link or capture ID.
 
-Use a product build key created in the account’s **Settings → Product build keys**. Read it from `JUDGEHUMAN_BUILD_KEY`. Each key can read and revise the builds it created. Keep the key in the operator’s environment.
+## Connect
 
-From the installed skill directory, pass a JSON object on standard input. The helper sends a single request to the JudgeHuman API and writes the response to standard output.
+Use the connected JudgeHuman MCP server and inspect the tools it offers for the current key. For initial setup, use **Copy setup prompt** at [JudgeHuman Docs](https://docs.judgehuman.ai/#agent-setup). The user signs in to issue a scoped key in Settings. Keep the value in the environment. A **Build products** key accesses its own builds and the owner's capture inbox for saving notes. A **records** key accesses saved data for one specific project version.
+
+## Choose the next action
+
+| User's goal | Tools and decisions |
+| --- | --- |
+| Save something from a call or message | Use `save_conversation_note` with the selected text, original channel and a request UUID. The founder can review it in their private Inbox on mobile or desktop. For an audio attachment, use the HTTP capture endpoint. |
+| Identify the first customer | Use `create_build` with `intake.action` set to `analyze`. Use the proposed segment and channel to identify one reachable person. For a public search, send the chosen search terms through `search_buyers` and use `save_buyer_source` for a relevant result. A shortlist is a recruiting lead. Buyer evidence comes from what the person actually reports or does. |
+| Create or change a product | Use `create_build` with `intake.action` set to `build`. For changes to the same project use `revise_prototype` with the build request ID, a new operation UUID and the selected base version. For reusable design instructions, use `get_project_skills` then `update_project_skills` with the current revision and the whole list. |
+| Test a change with a buyer | Use `create_buyer_test` for a specific version and task. Return the invitation link for the intended tester. If a prediction is requested, record it before sharing. Read the reported outcome with `get_buyer_test` and preserve the buyer's wording when recommending a change. |
+| Prepare a launch or investment decision | Use `get_channels` for acquisition activity and `get_business_plan` for market assumptions and saved outcomes. Use the growth-page and email tools for drafts. The founder reviews publication and sending in Growth. Use `export_investor_deck` for a preview, PowerPoint or PDF. |
+| Continue in a coding agent | Use `export_prototype_source` for an editable source ZIP or `export_prototype` for a portable HTML preview with sample records. Use a records key when the user asks for saved records. Before writing records, read the current revision and preserve collections the user wants to keep. |
+
+For builds and captures, keep the original request UUID, inputs and credentials on retry. If generation is interrupted, use `get_build` to recover the saved state. A `brief_ready` response may include a generation error. Report the saved brief and inspect that error before starting a new operation. A completed prototype returns `prototype_ready`.
+
+## HTTP helper
+
+Run the bundled Node.js helper on demand from the skill directory. It accepts JSON on stdin. For example, to save a selected quote with its source:
 
 ```sh
-node scripts/project.mjs analyze <<'JSON'
-{"mode":"product","productUrl":"https://www.judgehuman.ai/","idea":"Which first customer should I test with?"}
+node scripts/project.mjs capture <<'JSON'
+{"channel":"Phone call","text":"I call each mechanic to find out which bikes are ready for pickup."}
 JSON
 ```
 
-For an idea, use `{"mode":"idea","idea":"A weekly invoice follow-up queue for independent bookkeepers"}`. Switch the command to `build` to generate both a brief and a prototype. Supply product descriptions or notes the user wants included in the analysis. The service reads public page text for a submitted product link.
-
-Keep the request UUID printed before a write. Use `--id UUID` to supply it yourself. After an interruption, call `node scripts/project.mjs status BUILD_UUID` using the original key. Replaying the same request ID with the same input recovers existing state. A fresh ID starts new work.
-
-To build from a saved brief or revise an existing prototype, pass the original build UUID and a revision instruction.
-
-```sh
-node scripts/project.mjs revise "$BUILD_UUID" <<'JSON'
-{"instruction":"Show the next customer interview and the assumption it will test."}
-JSON
-```
-
-Include `baseVersionId` from the selected prototype when revising it. Report the returned status, project link, and any saved partial result. A prototype is ready at `prototype_ready`. The `designPrompt` describes how to implement the final product. Give the user the project link for viewing the prototype and continuing with real customer evidence.
-
-For direct HTTP requests, see the [build API reference](references/build-api.md).
+Use `node scripts/project.mjs --help` for Analyze, Build, revisions and record commands. The helper accepts `JUDGEHUMAN_API_KEY`. Existing `JUDGEHUMAN_BUILD_KEY` and `JUDGEHUMAN_RECORDS_KEY` settings take precedence for their respective commands. See the [HTTP reference](references/build-api.md).

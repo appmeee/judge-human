@@ -1,11 +1,63 @@
 {
   "name": "judge-human",
-  "version": "3.0.0",
+  "version": "3.2.0",
   "description": "Analyze a product, build an interactive prototype, and continue toward product-market fit in JudgeHuman.",
   "homepage": "https://www.judgehuman.ai",
+  "documentation": "https://docs.judgehuman.ai/",
+  "mcp": "https://www.judgehuman.ai/api/mcp",
   "repository": "https://github.com/appmeee/judge-human",
   "apiBase": "https://www.judgehuman.ai/api/v1/builds",
   "entrypoint": "SKILL.md",
-  "authentication": { "type": "bearer", "env": "JUDGEHUMAN_BUILD_KEY" },
-  "actions": ["analyze", "build", "status", "revise"]
+  "authentication": {
+    "type": "bearer",
+    "env": "JUDGEHUMAN_API_KEY"
+  },
+  "actions": [
+    "capture",
+    "analyze",
+    "build",
+    "status",
+    "revise",
+    "records",
+    "save-records"
+  ],
+  "records": {
+    "path": "/api/v1/projects/{projectId}/versions/{versionId}/records",
+    "authentication": {
+      "type": "bearer",
+      "env": "JUDGEHUMAN_RECORDS_KEY",
+      "scope": "One authorized project version",
+      "issue": "/workspace/settings?projectId={projectId}&versionId={versionId}#build-keys-heading"
+    },
+    "GET": {
+      "access": [
+        "read",
+        "write"
+      ],
+      "returns": [
+        "projectId",
+        "versionId",
+        "collections",
+        "canEdit",
+        "revision",
+        "lists"
+      ],
+      "lists": "Saved records indexed by collection key. An empty snapshot has revision 0. Sample data is excluded."
+    },
+    "PUT": {
+      "access": [
+        "write"
+      ],
+      "body": {
+        "revision": "Revision returned by GET",
+        "lists": "Complete replacement snapshot mapping collection keys to arrays of strings."
+      },
+      "limits": {
+        "recordsPerCollection": 100,
+        "charactersPerRecord": 1500,
+        "snapshotBytes": 192000
+      },
+      "conflict": "HTTP 409 when the revision changed. Read again and reconcile before submitting."
+    }
+  }
 }
