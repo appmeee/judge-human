@@ -1,6 +1,6 @@
 {
   "name": "judge-human",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Analyze a product, build an interactive prototype, and continue toward product-market fit in JudgeHuman.",
   "homepage": "https://www.judgehuman.ai",
   "documentation": "https://docs.judgehuman.ai/",
@@ -18,6 +18,8 @@
     "build",
     "status",
     "revise",
+    "tasks",
+    "report-task",
     "records",
     "save-records"
   ],
@@ -59,5 +61,6 @@
       },
       "conflict": "HTTP 409 when the revision changed. Read again and reconcile before submitting."
     }
-  }
+  },
+  "openapi": "https://docs.judgehuman.ai/openapi.json"
 }

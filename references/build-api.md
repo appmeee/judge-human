@@ -23,6 +23,12 @@ curl --fail-with-body https://www.judgehuman.ai/api/v1/builds \
   --data-binary @build-request.json
 ```
 
+Use the [machine-readable API reference](https://docs.judgehuman.ai/openapi.json) for current request fields, response shapes and credential scopes.
+
+For project members to follow your work, call `report-task BUILD_UUID` with `taskId` (UUID), `agent`, `task`, `sequence` and `status`. Start at sequence 1, reuse the task ID on updates, and give delegated tasks a `parentId`. Send short descriptions of observable work. Read `tasks BUILD_UUID` after reconnecting. Members can open **Projects → Agent activity** on the web or **Agent activity** from the project on mobile.
+
+For an infrastructure handoff, download `GET /api/v1/builds/{requestId}/handoff?versionId={versionId}&format=source`, unpack it and run `node start.mjs`. The ZIP includes the design, runtime, synthetic samples and hosting instructions. To migrate private records, the signed-in owner exports **Download my records** from the original version, then chooses **Record backups → Restore records** in the exported app. Keep its encrypted data directory and key together when moving hosts.
+
 Generate a UUID for each intended operation. An identical replay under the same key reuses its saved result. Reusing an ID for different input returns HTTP 409. Keep the original request ID when checking a build, including after an interrupted response. Revisions have their own operation IDs.
 
 | Status | How to continue |
